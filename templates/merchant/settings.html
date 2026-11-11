@@ -1,0 +1,118 @@
+{% extends "merchant/base.html" %}
+{% block content %}
+<style>
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,#FF4B42 var(--fill,30%),rgba(255,255,255,.08) var(--fill,30%));outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #FF4B42;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer;transition:transform .15s ease}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.14)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #FF4B42;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer}
+</style>
+<div class="max-w-[760px]">
+  <div class="card p-6 relative overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(420px 180px at 85% -20%, rgba(216,30,21,.1), transparent 70%)"></div>
+    <div class="relative flex items-start justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] shrink-0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+        </div>
+        <div>
+          <h3 class="font-bold tracking-[-0.01em]">Uplift-моделирование</h3>
+          <p class="text-[12.5px] text-[var(--mut)] mt-1 max-w-[440px] leading-relaxed">Движок делит базу на тест и контроль и воздействует только на тех, у кого предсказанный прирост конверсии выше нуля. Каждое касание проходит через проверку uplift-гейта.</p>
+        </div>
+      </div>
+      <button id="tglUplift" class="tgl {% if settings.uplift_enabled %}on{% endif %}" role="switch" aria-checked="{% if settings.uplift_enabled %}true{% else %}false{% endif %}"></button>
+    </div>
+  </div>
+
+  <div class="card p-6 mt-4">
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] shrink-0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>
+        </div>
+        <div>
+          <h3 class="font-bold tracking-[-0.01em]">Multi-Armed Bandit</h3>
+          <p class="text-[12.5px] text-[var(--mut)] mt-1 max-w-[440px] leading-relaxed">Автоматический выбор лучшего оффера и формата касания: трафик перетекает к выигрывающим вариантам без ручных A/B-переключений.</p>
+        </div>
+      </div>
+      <button id="tglBandit" class="tgl {% if settings.bandit_enabled %}on{% endif %}" role="switch" aria-checked="{% if settings.bandit_enabled %}true{% else %}false{% endif %}"></button>
+    </div>
+  </div>
+
+  <div class="card p-6 mt-4">
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] shrink-0">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="14.5" cy="8" r="2.2"/><circle cx="8.5" cy="16" r="2.2"/></svg>
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="font-bold tracking-[-0.01em]">Агрессивность дожима</h3>
+          <span id="aggLabel" class="badge badge-acc">{{ 'Мягкий' if settings.aggression < 34 else ('Стандарт' if settings.aggression < 67 else 'Агрессивный') }}</span>
+        </div>
+        <p class="text-[12.5px] text-[var(--mut)] mt-1 leading-relaxed">Насколько настойчиво движок возвращается к молчащим лидам. Мягкий режим — редкие касания; агрессивный — серия касаний с короткими паузами.</p>
+        <div class="flex items-center gap-4 mt-5">
+          <input id="aggSlider" type="range" min="0" max="100" value="{{ settings.aggression }}" class="flex-1">
+          <span id="aggValue" class="mono text-sm font-semibold w-9 text-right tabular-nums">{{ settings.aggression }}</span>
+        </div>
+        <div class="flex justify-between text-[11px] text-[var(--mut)] mt-2 px-0.5"><span>Мягкий</span><span>Стандарт</span><span>Агрессивный</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between mt-6 gap-3 flex-wrap">
+    <p class="text-[12px] text-[var(--mut)] flex items-center gap-2">
+      <span id="dirtyDot" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--acc)] dot-live" style="animation-name:none"></span>
+      <span id="dirtyText">Настройки применяются к движку после сохранения.</span>
+    </p>
+    <button id="saveBtn" class="btn-acc px-6 py-2.5 text-sm min-w-[140px]">Сохранить</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const state = {
+  uplift_enabled: {% if settings.uplift_enabled %}true{% else %}false{% endif %},
+  bandit_enabled: {% if settings.bandit_enabled %}true{% else %}false{% endif %},
+  aggression: {{ settings.aggression }},
+};
+const initial = JSON.stringify(state);
+const names = {tglUplift: 'uplift_enabled', tglBandit: 'bandit_enabled'};
+for (const [id, key] of Object.entries(names)) {
+  const el = document.getElementById(id);
+  el.onclick = () => { state[key] = !state[key]; el.classList.toggle('on', state[key]); markDirty(); };
+}
+const slider = document.getElementById('aggSlider');
+const aggValue = document.getElementById('aggValue');
+const aggLabel = document.getElementById('aggLabel');
+const setFill = () => slider.style.setProperty('--fill', slider.value + '%');
+setFill();
+slider.oninput = () => {
+  state.aggression = parseInt(slider.value, 10);
+  aggValue.textContent = state.aggression;
+  aggLabel.textContent = state.aggression < 34 ? 'Мягкий' : (state.aggression < 67 ? 'Стандарт' : 'Агрессивный');
+  setFill(); markDirty();
+};
+function markDirty(){
+  const dirty = JSON.stringify(state) !== initial;
+  document.getElementById('dirtyDot').classList.toggle('hidden', !dirty);
+  document.getElementById('dirtyText').textContent = dirty ? 'Есть несохранённые изменения' : 'Настройки применяются к движку после сохранения.';
+}
+document.getElementById('saveBtn').onclick = async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin mr-2" style="border-color:rgba(255,255,255,.35);border-top-color:#fff"></span>Сохраняем';
+  const resp = await fetch('/merchant/api/settings', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(state),
+  });
+  btn.disabled = false;
+  btn.textContent = 'Сохранить';
+  if (resp.ok) {
+    toast('Настройки движка сохранены');
+    Object.assign(initialObj(), {});
+    document.getElementById('dirtyDot').classList.add('hidden');
+    document.getElementById('dirtyText').textContent = 'Настройки применяются к движку после сохранения.';
+    location.reload();
+  } else { toast('Ошибка сохранения'); }
+};
+function initialObj(){ return initial; }
+</script>
+{% endblock %}
