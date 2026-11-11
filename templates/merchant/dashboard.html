@@ -202,6 +202,13 @@
   {% endif %}
 </div>
 
+<div class="mt-8 text-center">
+  <button id="onbRestore" class="hidden mx-auto text-[12px] text-[var(--mut)] hover:text-[var(--txt)] transition-colors inline-flex items-center gap-1.5">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7" transform="rotate(180 12 12)"/></svg>
+    Показать чеклист первых шагов
+  </button>
+</div>
+
 <dialog id="billingModal">
   <h3 class="font-semibold tracking-tight text-lg">Пополнение баланса</h3>
   <p class="text-[12.5px] text-[var(--mut)] mt-1">Тестовый режим: операция проводится сразу. В проде — оплата по счёту.</p>
@@ -219,11 +226,25 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 const onbCard = document.getElementById('onbCard');
-if (onbCard && localStorage.getItem('ares_onb_hidden') === '1') onbCard.classList.add('hidden');
+const onbRestore = document.getElementById('onbRestore');
+if (onbCard && localStorage.getItem('ares_onb_hidden') === '1') {
+  onbCard.classList.add('hidden');
+  if (onbRestore) onbRestore.classList.remove('hidden');
+}
+if (onbRestore) onbRestore.onclick = () => {
+  onbCard.classList.remove('hidden');
+  onbRestore.classList.add('hidden');
+  localStorage.removeItem('ares_onb_hidden');
+  onbCard.classList.remove('pagein');
+  void onbCard.offsetWidth;
+  onbCard.classList.add('pagein');
+};
 const onbDismiss = document.getElementById('onbDismiss');
 if (onbDismiss) onbDismiss.onclick = () => {
   onbCard.classList.add('hidden');
+  if (onbRestore) onbRestore.classList.remove('hidden');
   localStorage.setItem('ares_onb_hidden', '1');
+  toast('Чеклист скрыт — верните его в один клик внизу страницы');
 };
 
 const CHART_DATA = {{ chart | tojson }};
