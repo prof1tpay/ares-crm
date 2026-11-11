@@ -107,12 +107,10 @@ document.getElementById('saveBtn').onclick = async (e) => {
   btn.textContent = 'Сохранить';
   if (resp.ok) {
     toast('Настройки движка сохранены');
-    Object.assign(initialObj(), {});
     document.getElementById('dirtyDot').classList.add('hidden');
     document.getElementById('dirtyText').textContent = 'Настройки применяются к движку после сохранения.';
     location.reload();
   } else { toast('Ошибка сохранения'); }
 };
-function initialObj(){ return initial; }
 </script>
 {% endblock %}

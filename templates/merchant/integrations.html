@@ -1,0 +1,291 @@
+{% extends "merchant/base.html" %}
+{% block content %}
+<div class="max-w-[880px] space-y-4">
+  <div class="card p-6">
+    <div class="lbl mb-4">Ключи доступа</div>
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div class="min-w-0">
+        <div class="text-[13px] font-medium">API-Key</div>
+        <p class="text-[12px] text-[var(--mut)] mt-0.5">Для серверных запросов к API ARES.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <code id="apiKey" class="text-[12.5px] bg-[#0C0A09] border border-[var(--line)] rounded-lg px-3 py-2 tabular-nums truncate max-w-[280px]" data-full="{{ integ.api_key }}">{{ integ.api_key[:10] }}••••••••••••</code>
+        <button onclick="reveal('apiKey')" class="icon-btn" title="Показать / скрыть">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        </button>
+        <button onclick="copyKey('apiKey')" class="icon-btn" title="Копировать">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>
+        </button>
+        <button onclick="rotate('api_key')" class="btn-ghost text-[12.5px] px-3.5 py-2">Заново</button>
+      </div>
+    </div>
+    <div class="border-t border-[var(--line)] my-5"></div>
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div class="min-w-0">
+        <div class="text-[13px] font-medium">Postback Secret</div>
+        <p class="text-[12px] text-[var(--mut)] mt-0.5">Передаётся в заголовке <code class="text-[var(--acc)]">X-Postback-Secret</code>.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <code id="pbSecret" class="text-[12.5px] bg-[#0C0A09] border border-[var(--line)] rounded-lg px-3 py-2 tabular-nums truncate max-w-[280px]" data-full="{{ integ.postback_secret }}">{{ integ.postback_secret[:8] }}••••••••••••</code>
+        <button onclick="reveal('pbSecret')" class="icon-btn" title="Показать / скрыть">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        </button>
+        <button onclick="copyKey('pbSecret')" class="icon-btn" title="Копировать">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>
+        </button>
+        <button onclick="rotate('postback_secret')" class="btn-ghost text-[12.5px] px-3.5 py-2">Заново</button>
+      </div>
+    </div>
+    <div class="card mt-5 p-4 !rounded-xl !bg-[#0C0A09] !border-[var(--line)] flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[12px] text-[var(--mut)]">URL постбэка для кабинета партнёрки:</div>
+        <code class="text-[13px] text-[var(--acc)] break-all">http://91.132.57.217:8080/api/postback</code>
+      </div>
+      <button onclick="copyPostbackUrl()" class="icon-btn shrink-0" title="Копировать URL">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="card p-6">
+    <div class="lbl mb-4">Вебхук в вашу CRM</div>
+    <div class="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3">
+      <div class="field">
+        <label class="field-label" for="hookUrl">URL приёмника</label>
+        <input id="hookUrl" type="url" placeholder="https://crm.example.com/webhooks/ares" value="{{ integ.webhook_url }}">
+        <span class="hint">Сюда ARES присылает события воронки (регистрация, депозит, отказ).</span>
+      </div>
+      <div>
+        <div class="field-label mb-1.5">Метод</div>
+        <div class="seg w-full flex">
+          <button id="hookGet" class="seg-item flex-1 {% if integ.webhook_method == 'GET' %}on{% endif %}" data-m="GET">GET</button>
+          <button id="hookPost" class="seg-item flex-1 {% if integ.webhook_method == 'POST' %}on{% endif %}" data-m="POST">POST</button>
+        </div>
+      </div>
+    </div>
+    <p id="hookTestResult" class="text-[12.5px] mt-3 hidden"></p>
+    <div class="flex gap-2.5 mt-4">
+      <button id="hookSave" class="btn-ghost px-4 py-2 text-sm">Сохранить</button>
+      <button id="hookTest" class="btn-ghost px-4 py-2 text-sm">Сохранить и отправить тест</button>
+    </div>
+  </div>
+
+  <div class="card p-6">
+    <div class="lbl mb-4">Telegram-бот</div>
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] shrink-0">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M8 4h8"/><circle cx="9" cy="12.5" r=".9" fill="currentColor"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/><path d="M9.5 16h5"/></svg>
+      </div>
+      <div class="flex-1">
+        <h3 class="font-semibold tracking-tight">Бот от @BotFather</h3>
+        <p class="text-[12.5px] text-[var(--mut)] mt-1">Токен бота, от имени которого AI ведёт переписку.</p>
+        <div class="field mt-3 max-w-[460px]">
+          <div class="input-wrap">
+            <input id="botToken" type="password" placeholder="1234567890:AA..." autocomplete="off">
+            <button type="button" class="input-eye" data-target="botToken" title="Показать/скрыть">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="flex gap-2.5 mt-3">
+          <button id="botSave" class="btn-acc px-4 py-2 text-sm">Подключить</button>
+        </div>
+        <p id="botStatus" class="text-[12.5px] mt-3 {% if integ.bot_username %}text-[var(--ok)]{% else %}text-[var(--mut)]{% endif %}">
+          {% if integ.bot_username %}<span class="w-1.5 h-1.5 rounded-full bg-[var(--ok)] dot-live inline-block align-middle mr-1"></span>Подключён: @{{ integ.bot_username }}{% else %}Бот не привязан{% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-6">
+    <div class="lbl mb-4">Реальный Telegram-аккаунт</div>
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-xl bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] shrink-0">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 3.6-6 7-6s6 2 7 6"/></svg>
+      </div>
+      <div class="flex-1">
+        <h3 class="font-semibold tracking-tight">Переписка от живого пользователя</h3>
+        <p class="text-[12.5px] text-[var(--mut)] mt-1 max-w-[520px]">Не бот, а настоящий аккаунт: выше доверие лидов и ниже риск бана по жалобам. ARES получает доступ к отправке сообщений от имени аккаунта; привязку можно отключить в любой момент.</p>
+
+        {% if integ.account_username %}
+        <div id="tgLinked" class="mt-4">
+          <p class="text-[13px] text-[var(--ok)] flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--ok)] dot-live"></span>
+            Аккаунт подключён: <span id="tgLinkedName">@{{ integ.account_username }}</span>
+          </p>
+          <button id="tgUnlink" class="btn-danger px-4 py-2 text-sm mt-3">Отключить аккаунт</button>
+        </div>
+        {% endif %}
+
+        <div id="tgFlow" class="mt-4 {% if integ.account_username %}hidden{% endif %}">
+          <div class="flex items-center gap-2 text-[12px] text-[var(--mut)] mb-4">
+            <span class="step-dot" id="dotPhone">1</span><span>Телефон</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="mx-1"><path d="M9 6l6 6-6 6"/></svg>
+            <span class="step-dot" id="dotCode">2</span><span>Код из Telegram</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="mx-1"><path d="M9 6l6 6-6 6"/></svg>
+            <span class="step-dot" id="dotDone">3</span><span>Готово</span>
+          </div>
+
+          <div id="stepPhone" class="grid grid-cols-1 sm:grid-cols-[260px_auto] gap-3 items-end max-w-[520px]">
+            <div class="field">
+              <label class="field-label" for="tgPhone">Телефон аккаунта</label>
+              <input id="tgPhone" type="tel" inputmode="tel" placeholder="+7 999 123-45-67" autocomplete="tel">
+            </div>
+            <button id="tgRequestCode" class="btn-acc px-4 py-2.5 text-sm">Получить код</button>
+          </div>
+
+          <div id="stepCode" class="hidden grid grid-cols-1 sm:grid-cols-[180px_260px_auto] gap-3 items-end max-w-[720px]">
+            <div class="field">
+              <label class="field-label" for="tgCode">Код</label>
+              <input id="tgCode" type="text" inputmode="numeric" placeholder="12345" autocomplete="one-time-code">
+            </div>
+            <div class="field">
+              <label class="field-label" for="tg2fa">Пароль 2FA <span class="normal-case tracking-normal text-[var(--mut)]">(если включён)</span></label>
+              <div class="input-wrap">
+                <input id="tg2fa" type="password" placeholder="необязательно" autocomplete="off">
+                <button type="button" class="input-eye" data-target="tg2fa" title="Показать/скрыть">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                </button>
+              </div>
+            </div>
+            <button id="tgVerify" class="btn-acc px-4 py-2.5 text-sm">Подтвердить</button>
+            <span class="hint sm:col-span-3">Код придёт в Telegram на указанный номер. Пароль 2FA нужен, только если он включён в настройках приватности аккаунта.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<dialog id="rotateModal">
+  <h3 class="font-semibold tracking-tight text-lg">Перегенерировать <span id="rotateName">ключ</span>?</h3>
+  <p class="text-[13px] text-[var(--mut)] mt-2">Текущее значение перестанет работать сразу: постбэки с прежним секретом будут отклоняться, а запросы со старым API-Key — возвращать 401. Действие необратимо — новый ключ нужно сразу заменить у партнёра.</p>
+  <div class="flex gap-2.5 mt-6">
+    <button onclick="document.getElementById('rotateModal').close()" class="btn-ghost flex-1 py-2.5 text-sm">Отмена</button>
+    <button id="rotateGo" class="btn-danger flex-1 py-2.5 text-sm">Заменить ключ</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.input-eye').forEach(btn => {
+  btn.onclick = () => {
+    const input = document.getElementById(btn.dataset.target);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  };
+});
+function reveal(id){
+  const el = document.getElementById(id);
+  const full = el.dataset.full;
+  el.textContent = el.textContent.includes('•') ? full : full.slice(el.id === 'apiKey' ? 10 : 8) + '••••••••••••';
+}
+function copyKey(id){
+  navigator.clipboard.writeText(document.getElementById(id).dataset.full)
+    .then(() => toast('Скопировано')).catch(() => toast('Не удалось скопировать'));
+}
+let pendingRotate = null;
+function rotate(which){
+  pendingRotate = which;
+  document.getElementById('rotateName').textContent = which === 'api_key' ? 'API-Key' : 'Postback Secret';
+  document.getElementById('rotateModal').showModal();
+}
+document.getElementById('rotateGo').onclick = async () => {
+  const which = pendingRotate;
+  document.getElementById('rotateModal').close();
+  if (!which) return;
+  const resp = await fetch('/merchant/api/integrations/rotate', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({which}),
+  });
+  if (!resp.ok) { toast('Ошибка генерации'); return; }
+  const data = await resp.json();
+  const el = document.getElementById(which === 'api_key' ? 'apiKey' : 'pbSecret');
+  el.dataset.full = data.value;
+  el.textContent = data.value.slice(which === 'api_key' ? 10 : 8) + '••••••••••••';
+  toast('Ключ перегенерирован — обновите его у партнёра');
+};
+function copyPostbackUrl(){
+  navigator.clipboard.writeText('http://91.132.57.217:8080/api/postback')
+    .then(() => toast('URL постбэка скопирован')).catch(() => toast('Не удалось скопировать'));
+}
+let hookMethod = '{{ integ.webhook_method }}';
+for (const id of ['hookGet', 'hookPost']) {
+  document.getElementById(id).onclick = (e) => {
+    hookMethod = e.currentTarget.dataset.m;
+    document.getElementById('hookGet').classList.toggle('on', hookMethod === 'GET');
+    document.getElementById('hookPost').classList.toggle('on', hookMethod === 'POST');
+  };
+}
+async function saveHook(test){
+  const resp = await fetch('/merchant/api/integrations/webhook', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({url: document.getElementById('hookUrl').value, method: hookMethod, test}),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) { toast(data.detail || 'Ошибка сохранения'); return; }
+  const out = document.getElementById('hookTestResult');
+  out.classList.remove('hidden');
+  if (test && data.test) {
+    out.textContent = data.test.ok ? `Тест доставлен (HTTP ${data.test.status})` : `Тест не прошёл: ${data.test.error || data.test.status}`;
+    out.className = 'text-[12.5px] mt-3 ' + (data.test.ok ? 'text-[var(--ok)]' : 'text-[#F26A5F]');
+  } else { toast('Вебхук сохранён'); out.classList.add('hidden'); }
+}
+document.getElementById('hookSave').onclick = () => saveHook(false);
+document.getElementById('hookTest').onclick = () => saveHook(true);
+document.getElementById('botSave').onclick = async () => {
+  const token = document.getElementById('botToken').value.trim();
+  if (!token) { toast('Введите токен бота'); return; }
+  const resp = await fetch('/merchant/api/integrations/bot', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token}),
+  });
+  const data = await resp.json().catch(() => ({}));
+  const out = document.getElementById('botStatus');
+  if (resp.ok && data.bot) {
+    out.textContent = '● Подключён: ' + data.bot;
+    out.className = 'text-[12.5px] mt-3 text-[var(--ok)]';
+    document.getElementById('botToken').value = '';
+    toast('Бот привязан');
+  } else { toast(data.detail || 'Telegram отклонил токен'); }
+};
+
+const dotPhone = document.getElementById('dotPhone'), dotCode = document.getElementById('dotCode'), dotDone = document.getElementById('dotDone');
+document.getElementById('tgRequestCode').onclick = async (e) => {
+  const phone = document.getElementById('tgPhone').value.trim();
+  if (!phone) { toast('Введите номер телефона'); return; }
+  e.target.disabled = true;
+  const resp = await fetch('/merchant/api/integrations/tg-user/request', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({phone}),
+  });
+  e.target.disabled = false;
+  if (!resp.ok) { const d = await resp.json().catch(() => ({})); toast(d.detail || 'Telegram не принял номер'); return; }
+  document.getElementById('stepPhone').classList.add('hidden');
+  document.getElementById('stepCode').classList.remove('hidden');
+  document.getElementById('stepCode').classList.add('grid');
+  dotPhone.classList.add('done');
+  dotCode.classList.add('done');
+  toast('Код отправлен в Telegram');
+};
+document.getElementById('tgVerify').onclick = async (e) => {
+  const code = document.getElementById('tgCode').value.trim();
+  if (!code) { toast('Введите код из Telegram'); return; }
+  e.target.disabled = true;
+  const resp = await fetch('/merchant/api/integrations/tg-user/verify', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({code, password: document.getElementById('tg2fa').value}),
+  });
+  e.target.disabled = false;
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) { toast(data.detail || 'Не удалось подтвердить'); return; }
+  dotDone.classList.add('done');
+  document.getElementById('tgFlow').classList.add('hidden');
+  const linked = document.getElementById('tgLinked');
+  if (linked) { linked.classList.remove('hidden'); document.getElementById('tgLinkedName').textContent = data.account; }
+  else { location.reload(); }
+  toast('Аккаунт привязан: ' + data.account);
+};
+const unlinkBtn = document.getElementById('tgUnlink');
+if (unlinkBtn) unlinkBtn.onclick = async () => {
+  if (!confirm('Отключить доступ ARES к аккаунту?')) return;
+  const resp = await fetch('/merchant/api/integrations/tg-user/unlink', {method: 'POST'});
+  if (resp.ok) { location.reload(); }
+};
+</script>
+{% endblock %}
