@@ -262,12 +262,21 @@ if (chartEl) {
     },
     options: {
       maintainAspectRatio: false,
-      plugins: {legend: {labels: {color: '#8C8078', boxWidth: 10, boxHeight: 10, useBorderRadius: true, borderRadius: 3, font: {size: 11.5}}}},
+      interaction: {mode: 'index', intersect: false},
+      plugins: {
+        legend: {labels: {color: '#8C8078', boxWidth: 8, boxHeight: 8, useBorderRadius: true, borderRadius: 2, font: {size: 11}, padding: 14}},
+        tooltip: {
+          backgroundColor: '#1D1815', borderColor: 'rgba(255,255,255,.1)', borderWidth: 1,
+          cornerRadius: 12, padding: 10, boxWidth: 8, boxHeight: 8, boxPadding: 4,
+          titleFont: {size: 11.5, weight: '600'}, bodyFont: {size: 11.5},
+          titleColor: '#F4EFEB', bodyColor: '#B7ACA4',
+        },
+      },
       scales: {
-        x: {ticks: {color: '#8C8078', font: {size: 11}}, grid: {display: false}},
-        y: {beginAtZero: true, ticks: {color: '#8C8078', font: {size: 11}}, grid: {color: 'rgba(255,255,255,.06)'}},
-        y2: {position: 'right', beginAtZero: true, suggestedMax: 100, grid: {display: false},
-             ticks: {color: 'rgba(245,66,60,.8)', font: {size: 11}, callback: (v) => v + '%'}},
+        x: {ticks: {color: '#8C8078', font: {size: 10.5}, maxTicksLimit: 7, maxRotation: 0}, grid: {display: false}, border: {display: false}},
+        y: {beginAtZero: true, ticks: {color: '#8C8078', font: {size: 10.5}, maxTicksLimit: 5, padding: 6}, grid: {color: 'rgba(255,255,255,.05)'}, border: {display: false}},
+        y2: {position: 'right', beginAtZero: true, suggestedMax: 100, grid: {display: false}, border: {display: false},
+             ticks: {color: 'rgba(245,66,60,.8)', font: {size: 10.5}, maxTicksLimit: 5, callback: (v) => v + '%'}},
       },
     },
   });
