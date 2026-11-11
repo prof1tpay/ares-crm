@@ -44,9 +44,10 @@
     .input-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mut);cursor:pointer;background:transparent;border:none;transition:color .18s}
     .input-eye:hover{color:var(--txt)}
     input[type=range]{accent-color:var(--acc);padding:0;border:none;background:transparent}
-    .nav-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:12px;font-size:13.5px;color:var(--mut);transition:color .18s,background .18s,border-color .18s;border:1px solid transparent}
+    .nav-item{position:relative;display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:12px;font-size:13.5px;color:var(--mut);transition:color .18s,background .18s,border-color .18s;border:1px solid transparent}
     .nav-item:hover{color:var(--txt);background:rgba(255,255,255,.03)}
     .nav-active{color:var(--acc);background:rgba(245,66,60,.09);border-color:rgba(245,66,60,.28)}
+    .nav-active::before{content:'';position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:3px;height:18px;border-radius:3px;background:linear-gradient(180deg,#FF4B42,#D81E15)}
     .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:500;border:1px solid var(--line);color:var(--mut)}
     .badge-ok{color:var(--ok);border-color:rgba(63,191,111,.35);background:rgba(63,191,111,.08)}
     .badge-acc{color:var(--acc);border-color:rgba(245,66,60,.4);background:var(--acc-soft)}
@@ -119,6 +120,13 @@
       Uplift / Bandit
     </a>
     <div class="mt-auto pt-6">
+      <div class="rounded-xl border border-[var(--line)] bg-[rgba(255,255,255,.02)] p-3 flex items-center gap-2.5 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] text-[13px] font-bold uppercase shrink-0">{{ (merchant.name or merchant.email)[:1] }}</div>
+        <div class="min-w-0">
+          <div class="text-[12.5px] font-medium truncate">{{ merchant.name or 'Мерчант' }}</div>
+          <div class="text-[11px] text-[var(--mut)] truncate">{{ merchant.email }}</div>
+        </div>
+      </div>
       <button id="logoutBtn" class="nav-item w-full text-left text-[#F26A5F] hover:text-[#F5423C]">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>
         Выйти
@@ -130,7 +138,7 @@
     <header class="sticky top-0 z-30 backdrop-blur bg-[rgba(10,9,8,.75)] border-b border-[var(--line)] px-5 lg:px-8 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF4B42] to-[#D81E15] grid place-items-center font-bold text-[13px] text-white lg:hidden">A</div>
-        <span class="text-[13px] text-[var(--mut)] truncate">{{ page_title }} <span class="text-[var(--txt)]">· {{ merchant.name or merchant.email }}</span></span>
+        <span class="text-[13px] text-[var(--mut)] truncate"><span class="text-[var(--txt)] font-semibold">{{ page_title }}</span> · {{ merchant.name or merchant.email }}</span>
       </div>
       <div class="flex items-center gap-2">
         <span class="badge">USD</span>
