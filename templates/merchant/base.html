@@ -86,6 +86,21 @@
     .icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--mut);border:1px solid var(--line);transition:.2s;cursor:pointer;background:transparent}
     .icon-btn:hover{color:var(--txt);border-color:var(--line-h);background:rgba(255,255,255,.04)}
     a{color:inherit}
+    .searchbox{position:relative;display:flex;align-items:center}
+    .searchbox svg.sb-ico{position:absolute;left:11px;pointer-events:none;color:var(--mut);transition:color .18s}
+    .searchbox:focus-within svg.sb-ico{color:var(--acc)}
+    .searchbox input{height:36px;width:100%;padding:0 34px 0 34px;background:#0C0A09;border:1px solid var(--line);border-radius:10px;color:var(--txt);outline:none;font-size:13px;transition:border-color .18s,box-shadow .18s;font-variant-numeric:tabular-nums}
+    .searchbox input:hover{border-color:var(--line-h)}
+    .searchbox input:focus{border-color:rgba(245,66,60,.6);box-shadow:0 0 0 3px rgba(245,66,60,.14)}
+    .searchbox input::placeholder{color:#544B45}
+    .searchbox .sb-clear{position:absolute;right:6px;width:24px;height:24px;border-radius:7px;display:none;place-items:center;color:var(--mut);background:transparent;border:none;cursor:pointer;transition:color .18s,background .18s}
+    .searchbox .sb-clear:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+    .searchbox.has-value .sb-clear{display:grid}
+    .sb-kbd{position:absolute;right:9px;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1;color:var(--mut);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:5px;padding:3px 6px;pointer-events:none;transition:opacity .15s}
+    .searchbox.has-value .sb-kbd,.searchbox:focus-within .sb-kbd{opacity:0}
+    .brandmark{display:flex;align-items:center;gap:2.5px;border-radius:10px;transition:filter .2s,transform .15s;cursor:pointer}
+    .brandmark:hover{filter:brightness(1.12)}
+    .brandmark:active{transform:scale(.97)}
     .step-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:10.5px;color:var(--mut);flex-shrink:0;transition:.2s}
     .step-dot.done{border-color:rgba(245,66,60,.5);color:var(--acc);background:var(--acc-soft)}
     code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -108,8 +123,10 @@
 <div class="flex min-h-screen">
   <aside class="hidden lg:flex w-[246px] shrink-0 flex-col border-r border-[var(--line)] px-4 py-5 sticky top-0 h-screen overflow-y-auto">
     <div class="flex items-center gap-2.5 px-2 pb-5">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FF4B42] to-[#D81E15] grid place-items-center font-bold text-[15px] text-white">A</div>
-      <span class="font-semibold tracking-tight text-[15px]">ARES</span>
+      <a href="/merchant" class="brandmark" title="На дашборд" aria-label="ARES — на дашборд">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FF4B42] to-[#D81E15] grid place-items-center font-bold text-[15px] text-white">A</div>
+        <span class="font-semibold tracking-tight text-[15px]">ARES</span>
+      </a>
     </div>
     <div class="lbl px-3 pb-1.5 pt-2">Главная</div>
     <a href="/merchant" class="nav-item {% if active == 'dashboard' %}nav-active{% endif %}">
@@ -148,8 +165,11 @@
   <div class="flex-1 min-w-0">
     <header class="sticky top-0 z-30 backdrop-blur bg-[rgba(10,9,8,.75)] border-b border-[var(--line)] px-5 lg:px-8 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF4B42] to-[#D81E15] grid place-items-center font-bold text-[13px] text-white lg:hidden">A</div>
-        <span class="text-[13px] text-[var(--mut)] truncate"><span class="text-[var(--txt)] font-semibold">{{ page_title }}</span> · {{ merchant.name or merchant.email }}</span>
+        <a href="/merchant" class="brandmark lg:hidden" title="На дашборд" aria-label="ARES — на дашборд">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF4B42] to-[#D81E15] grid place-items-center font-bold text-[13px] text-white">A</div>
+        </a>
+        <a href="/merchant" class="lg:hidden text-[13px] text-[var(--mut)] hover:text-[var(--txt)] transition-colors truncate {% if active == 'dashboard' %}hidden{% endif %}">Дашборд</a>
+        <span class="text-[13px] text-[var(--mut)] truncate hidden lg:inline"><span class="text-[var(--txt)] font-semibold">{{ page_title }}</span> · {{ merchant.name or merchant.email }}</span>
       </div>
       <div class="flex items-center gap-2">
         <span class="badge hidden sm:inline-flex">USD</span>

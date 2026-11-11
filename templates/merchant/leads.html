@@ -1,5 +1,14 @@
 {% extends "merchant/base.html" %}
 {% block content %}
+<style>
+  .thead-sticky th{position:sticky;top:0;z-index:5;background:rgba(19,15,13,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .pgn{min-width:32px;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;transition:.18s}
+  .pgn:hover{color:var(--txt);border-color:var(--line-h);background:rgba(255,255,255,.04)}
+  .pgn.on{color:var(--acc);border-color:rgba(245,66,60,.45);background:var(--acc-soft);cursor:default;font-weight:600}
+  .pgn-dots{color:var(--mut);padding:0 2px;font-size:12px;align-self:center}
+  tr.row-enter{animation:rowin .3s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes rowin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
 <div class="card">
   <div class="flex items-center justify-between gap-4 flex-wrap p-5 border-b border-[var(--line)]">
     <div class="flex items-center gap-3">
@@ -7,11 +16,17 @@
       <span class="badge">{{ total }}</span>
     </div>
     <div class="flex items-center gap-2.5 flex-wrap">
-      <form method="get" action="/merchant/leads" class="flex items-center gap-2.5 w-full sm:w-auto">
+      <form method="get" action="/merchant/leads" id="searchForm" class="w-full sm:w-auto order-last sm:order-none">
         <input type="hidden" name="status" value="{{ status }}">
         <input type="hidden" name="tag" value="{{ tag }}">
-        <input name="q" value="{{ q }}" placeholder="Поиск: имя, UUID, click_id" class="!w-full sm:!w-[230px] !py-2 text-[13px]">
-        <button type="submit" class="btn-ghost px-3.5 py-2 text-[13px] shrink-0">Найти</button>
+        <div class="searchbox {% if q %}has-value{% endif %} w-full sm:w-[280px]" id="sb">
+          <svg class="sb-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.8-3.8"/></svg>
+          <input name="q" id="q" value="{{ q }}" placeholder="Поиск: имя, UUID, click_id" autocomplete="off">
+          <button type="button" class="sb-clear" id="sbClear" title="Очистить" aria-label="Очистить поиск">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <span class="sb-kbd">/</span>
+        </div>
       </form>
       <form method="post" action="/merchant/api/leads/import" enctype="multipart/form-data" id="importForm" class="flex items-center gap-2.5">
         <input type="file" id="csvFile" name="file" accept=".csv,text/csv" class="hidden" required>
@@ -54,16 +69,16 @@
   </div>
   {% endif %}
 
-  <div class="overflow-x-auto">
+  <div class="overflow-auto max-h-[calc(100vh-330px)] min-h-[260px]">
     <table class="w-full min-w-[860px]">
-      <thead>
+      <thead class="thead-sticky">
         <tr>
           <th>UUID</th><th>Дата</th><th>Telegram ID</th><th>Имя</th><th>Тег</th><th>Статус</th><th class="!text-right">Выручка</th>
         </tr>
       </thead>
       <tbody>
         {% for lead in leads %}
-        <tr>
+        <tr class="row-enter" style="animation-delay: {{ loop.index0 * 22 }}ms">
           <td class="mono text-[12px] text-[var(--mut)]" title="{{ lead.lead_uuid }}">{{ lead.lead_uuid[:8] }}…</td>
           <td class="text-[var(--mut)] tabular-nums">{{ lead.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
           <td class="tabular-nums">{{ lead.telegram_id if lead.telegram_id is not none else '—' }}</td>
@@ -106,12 +121,30 @@
   </div>
 
   {% if pages > 1 %}
-  <div class="flex items-center justify-between p-5 border-t border-[var(--line)] text-[13px] text-[var(--mut)]">
-    <span>Страница {{ page }} из {{ pages }}</span>
-    <div class="flex gap-2">
-      {% if page > 1 %}<a href="/merchant/leads?page={{ page - 1 }}&status={{ status }}&tag={{ tag }}&q={{ q }}" class="btn-ghost px-3.5 py-1.5">← Назад</a>{% endif %}
-      {% if page < pages %}<a href="/merchant/leads?page={{ page + 1 }}&status={{ status }}&tag={{ tag }}&q={{ q }}" class="btn-ghost px-3.5 py-1.5">Вперёд →</a>{% endif %}
-    </div>
+  {% set qurl = '/merchant/leads?status=' ~ (status or '') ~ '&tag=' ~ (tag or '') ~ '&q=' ~ (q or '') %}
+  <div class="flex items-center justify-between gap-3 flex-wrap p-5 border-t border-[var(--line)] text-[13px] text-[var(--mut)]">
+    <span class="whitespace-nowrap">Страница {{ page }} из {{ pages }}{% if total %} · {{ total }} записей{% endif %}</span>
+    <nav class="flex items-center gap-1.5 flex-wrap" aria-label="Постраничная навигация">
+      {% if page > 1 %}
+      <a href="{{ qurl }}&page={{ page - 1 }}" class="pgn" aria-label="Назад"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></a>
+      {% endif %}
+      {% set pwin = [] %}
+      {% for p in range(1, pages + 1) %}
+        {% if p == 1 or p == pages or (p >= page - 1 and p <= page + 1) %}
+          {% set _ = pwin.append(p) %}
+        {% elif pwin[-1] != '…' %}
+          {% set _ = pwin.append('…') %}
+        {% endif %}
+      {% endfor %}
+      {% for p in pwin %}
+        {% if p == '…' %}<span class="pgn-dots select-none">···</span>
+        {% elif p == page %}<span class="pgn on" aria-current="page">{{ p }}</span>
+        {% else %}<a href="{{ qurl }}&page={{ p }}" class="pgn">{{ p }}</a>{% endif %}
+      {% endfor %}
+      {% if page < pages %}
+      <a href="{{ qurl }}&page={{ page + 1 }}" class="pgn" aria-label="Вперёд"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a>
+      {% endif %}
+    </nav>
   </div>
   {% endif %}
 </div>
@@ -121,6 +154,39 @@
 const fileInput = document.getElementById('csvFile');
 const csvSubmit = document.getElementById('csvSubmit');
 const csvName = document.getElementById('csvName');
+
+const sb = document.getElementById('sb');
+const qInput = document.getElementById('q');
+if (qInput) {
+  const form = document.getElementById('searchForm');
+  const syncClear = () => sb.classList.toggle('has-value', !!qInput.value.trim());
+  syncClear();
+  qInput.dataset.was = qInput.value.trim();
+  document.getElementById('sbClear').onclick = () => {
+    qInput.value = '';
+    syncClear();
+    if (qInput.dataset.was) form.submit();
+  };
+  let deb;
+  qInput.addEventListener('input', () => {
+    syncClear();
+    clearTimeout(deb);
+    deb = setTimeout(() => {
+      if (qInput.value.trim() !== qInput.dataset.was) form.submit();
+    }, 520);
+  });
+  qInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(deb); form.submit(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const t = document.activeElement;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      e.preventDefault();
+      qInput.focus();
+      qInput.select();
+    }
+  });
+}
+
 function dlTemplate(){
   const csv = 'telegram_id,first_name,tags,status,revenue\n123456789,Иван,vip,new,0\n987654321,Мария,deposit_hesitant,registered,0\n555000111,Олег,,visited,0';
   const blob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8'});
