@@ -1,5 +1,12 @@
 {% extends "merchant/base.html" %}
 {% block content %}
+<style>
+  .stepline{flex:0 1 46px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+  .stepline::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#FF4B42,#D81E15);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+  .stepline.done::after{transform:scaleX(1)}
+  .stepin{animation:stepin .35s cubic-bezier(.2,.7,.3,1)}
+  @keyframes stepin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+</style>
 <div class="max-w-[880px] space-y-4">
   <div class="card p-6">
     <div class="lbl mb-4">Ключи доступа</div>
@@ -118,12 +125,12 @@
         {% endif %}
 
         <div id="tgFlow" class="mt-4 {% if integ.account_username %}hidden{% endif %}">
-          <div class="flex items-center gap-2 text-[12px] text-[var(--mut)] mb-4">
-            <span class="step-dot" id="dotPhone">1</span><span>Телефон</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="mx-1"><path d="M9 6l6 6-6 6"/></svg>
-            <span class="step-dot" id="dotCode">2</span><span>Код из Telegram</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="mx-1"><path d="M9 6l6 6-6 6"/></svg>
-            <span class="step-dot" id="dotDone">3</span><span>Готово</span>
+          <div class="flex items-center gap-2.5 text-[12px] text-[var(--mut)] mb-4">
+            <span class="step-dot" id="dotPhone">1</span><span class="whitespace-nowrap">Телефон</span>
+            <span class="stepline" id="line1"></span>
+            <span class="step-dot" id="dotCode">2</span><span class="whitespace-nowrap">Код из Telegram</span>
+            <span class="stepline" id="line2"></span>
+            <span class="step-dot" id="dotDone">3</span><span class="whitespace-nowrap">Готово</span>
           </div>
 
           <div id="stepPhone" class="grid grid-cols-1 sm:grid-cols-[260px_auto] gap-3 items-end max-w-[520px]">
@@ -257,10 +264,15 @@ document.getElementById('tgRequestCode').onclick = async (e) => {
   e.target.disabled = false;
   if (!resp.ok) { const d = await resp.json().catch(() => ({})); toast(d.detail || 'Telegram не принял номер'); return; }
   document.getElementById('stepPhone').classList.add('hidden');
-  document.getElementById('stepCode').classList.remove('hidden');
-  document.getElementById('stepCode').classList.add('grid');
+  const codeStep = document.getElementById('stepCode');
+  codeStep.classList.remove('hidden');
+  codeStep.classList.add('grid');
+  requestAnimationFrame(() => codeStep.classList.add('stepin'));
+  dotPhone.textContent = '✓';
   dotPhone.classList.add('done');
   dotCode.classList.add('done');
+  document.getElementById('line1').classList.add('done');
+  document.getElementById('tgCode').focus();
   toast('Код отправлен в Telegram');
 };
 document.getElementById('tgVerify').onclick = async (e) => {
@@ -274,7 +286,10 @@ document.getElementById('tgVerify').onclick = async (e) => {
   e.target.disabled = false;
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) { toast(data.detail || 'Не удалось подтвердить'); return; }
+  dotCode.textContent = '✓';
+  dotDone.textContent = '✓';
   dotDone.classList.add('done');
+  document.getElementById('line2').classList.add('done');
   document.getElementById('tgFlow').classList.add('hidden');
   const linked = document.getElementById('tgLinked');
   if (linked) { linked.classList.remove('hidden'); document.getElementById('tgLinkedName').textContent = data.account; }
