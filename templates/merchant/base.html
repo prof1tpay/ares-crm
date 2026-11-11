@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ARES · {{ page_title | default("Личный кабинет") }}</title>
+  <meta name="theme-color" content="#0A0908">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FF4B42'/%3E%3Cstop offset='1' stop-color='%23D81E15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%23fff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,8 +71,14 @@
     dialog{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:24px;color:var(--txt);width:min(92vw,420px)}
     dialog[open]{animation:pop .18s ease}
     @keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
-    .toast{position:fixed;bottom:24px;right:24px;z-index:50;background:#1D1815;border:1px solid rgba(245,66,60,.45);color:var(--txt);padding:12px 18px;border-radius:14px;font-size:13.5px;box-shadow:0 16px 40px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;max-width:min(90vw,420px)}
+    .toast{position:fixed;bottom:24px;right:24px;z-index:70;background:#1D1815;border:1px solid var(--line);border-left:2px solid var(--acc);color:var(--txt);padding:13px 18px 16px;border-radius:14px;font-size:13.5px;box-shadow:0 16px 40px rgba(0,0,0,.55);opacity:0;transform:translateY(12px) scale(.98);transition:opacity .22s ease,transform .3s cubic-bezier(.2,.7,.3,1);pointer-events:none;max-width:min(90vw,420px);overflow:hidden}
     .toast.show{opacity:1;transform:none}
+    .toast-bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,#FF4B42,#D81E15);transform-origin:left;transform:scaleX(0)}
+    .pagein{animation:pagein .3s cubic-bezier(.2,.7,.3,1)}
+    @keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){.pagein{animation:none}}
+    .navprog{position:fixed;top:0;left:0;height:2px;width:0;z-index:80;background:linear-gradient(90deg,#FF4B42,#D81E15);box-shadow:0 0 12px rgba(245,66,60,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+    .navprog.on{opacity:1}
     .stat-num{font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
     .balance-hero{font-size:72px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
     @media (max-width:1024px){.balance-hero{font-size:52px}}
@@ -155,12 +163,12 @@
         </button>
       </div>
     </header>
-    <div class="p-5 lg:p-8 max-w-[1280px] mx-auto w-full">
+    <div class="pagein p-5 lg:p-8 max-w-[1280px] mx-auto w-full">
       {% block content %}{% endblock %}
     </div>
   </div>
 </div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast"><span id="toastMsg"></span><span class="toast-bar" id="toastBar"></span></div>
 <dialog id="pwModal">
   <h3 class="font-semibold tracking-tight text-lg">Смена пароля</h3>
   <p class="text-[12.5px] text-[var(--mut)] mt-1">Текущая сессия останется активной.</p>
@@ -199,11 +207,55 @@
 function toast(msg){
   const el = document.getElementById('toast');
   if(!el){return}
-  el.textContent = msg;
+  document.getElementById('toastMsg').textContent = msg;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  const bar = document.getElementById('toastBar');
+  bar.style.transition = 'none';
+  bar.style.transform = 'scaleX(1)';
   el.classList.add('show');
+  requestAnimationFrame(() => {
+    bar.style.transition = 'transform 2.9s linear';
+    bar.style.transform = 'scaleX(0)';
+  });
   clearTimeout(el._t);
-  el._t = setTimeout(()=>el.classList.remove('show'), 3200);
+  el._t = setTimeout(()=>el.classList.remove('show'), 3000);
 }
+
+(function navprog(){
+  const prog = document.createElement('div');
+  prog.className = 'navprog';
+  document.body.appendChild(prog);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    let url;
+    try { url = new URL(a.href, location.href); } catch(_) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname + url.search === location.pathname + location.search) return;
+    setTimeout(() => {
+      prog.style.transition = 'none';
+      prog.style.width = '30%';
+      prog.classList.add('on');
+      requestAnimationFrame(() => {
+        prog.style.transition = 'width 1.4s cubic-bezier(.2,.7,.3,1)';
+        prog.style.width = '75%';
+      });
+    }, 150);
+  });
+  window.addEventListener('pageshow', () => {
+    if (!prog.classList.contains('on')) return;
+    prog.style.transition = 'width .25s ease';
+    prog.style.width = '100%';
+    setTimeout(() => {
+      prog.classList.remove('on');
+      prog.style.width = '0';
+      prog.style.transition = 'none';
+    }, 350);
+  });
+})();
 async function logout(){
   await fetch('/merchant/api/logout', {method:'POST'});
   location.href = '/merchant/login';
