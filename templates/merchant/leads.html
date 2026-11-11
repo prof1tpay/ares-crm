@@ -25,6 +25,9 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12M17 11l-5 5-5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
         Экспорт
       </a>
+      <button type="button" onclick="dlTemplate()" class="icon-btn" title="Скачать шаблон CSV">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7Z"/><path d="M14 3v4h4"/><path d="M9.5 13h5M9.5 16h5"/></svg>
+      </button>
     </div>
   </div>
 
@@ -88,7 +91,10 @@
                 {% else %}
                 <p class="text-[13.5px] mt-3.5">База пуста — начните с первого лида</p>
                 <p class="text-[12.5px] text-[var(--mut)] mt-1 max-w-[420px]">Загрузите CSV (колонки: telegram_id, first_name, tags, status, revenue) — каждому лиду присвоится уникальный UUID. Или направьте постбэки партнёрки в <code class="text-[var(--acc)]">/api/postback</code>.</p>
-                <button onclick="document.getElementById('csvFile').click()" class="btn-acc px-4 py-2 text-[13px] mt-4 inline-flex">Загрузить CSV</button>
+                <div class="flex items-center gap-2.5 mt-4 justify-center">
+                  <button onclick="document.getElementById('csvFile').click()" class="btn-acc px-4 py-2 text-[13px] inline-flex">Загрузить CSV</button>
+                  <button onclick="dlTemplate()" class="btn-ghost px-4 py-2 text-[13px] inline-flex">Скачать шаблон</button>
+                </div>
                 {% endif %}
               </div>
             </div>
@@ -115,6 +121,18 @@
 const fileInput = document.getElementById('csvFile');
 const csvSubmit = document.getElementById('csvSubmit');
 const csvName = document.getElementById('csvName');
+function dlTemplate(){
+  const csv = 'telegram_id,first_name,tags,status,revenue\n123456789,Иван,vip,new,0\n987654321,Мария,deposit_hesitant,registered,0\n555000111,Олег,,visited,0';
+  const blob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ares_leads_template.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+  toast('Шаблон скачан — заполните и загрузите');
+}
 fileInput.onchange = () => {
   if (fileInput.files.length) {
     csvName.textContent = fileInput.files[0].name;
