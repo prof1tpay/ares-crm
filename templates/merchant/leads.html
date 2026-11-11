@@ -7,11 +7,11 @@
       <span class="badge">{{ total }}</span>
     </div>
     <div class="flex items-center gap-2.5 flex-wrap">
-      <form method="get" action="/merchant/leads" class="flex items-center gap-2.5">
+      <form method="get" action="/merchant/leads" class="flex items-center gap-2.5 w-full sm:w-auto">
         <input type="hidden" name="status" value="{{ status }}">
         <input type="hidden" name="tag" value="{{ tag }}">
-        <input name="q" value="{{ q }}" placeholder="Поиск: имя, UUID, click_id" class="!w-[230px] !py-2 text-[13px]">
-        <button type="submit" class="btn-ghost px-3.5 py-2 text-[13px]">Найти</button>
+        <input name="q" value="{{ q }}" placeholder="Поиск: имя, UUID, click_id" class="!w-full sm:!w-[230px] !py-2 text-[13px]">
+        <button type="submit" class="btn-ghost px-3.5 py-2 text-[13px] shrink-0">Найти</button>
       </form>
       <form method="post" action="/merchant/api/leads/import" enctype="multipart/form-data" id="importForm" class="flex items-center gap-2.5">
         <input type="file" id="csvFile" name="file" accept=".csv,text/csv" class="hidden" required>

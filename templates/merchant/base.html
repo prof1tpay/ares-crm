@@ -74,6 +74,7 @@
     .stat-num{font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
     .balance-hero{font-size:72px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
     @media (max-width:1024px){.balance-hero{font-size:52px}}
+    @media (max-width:480px){.balance-hero{font-size:40px}.stat-num{font-size:20px}.card{border-radius:16px}}
     .icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--mut);border:1px solid var(--line);transition:.2s;cursor:pointer;background:transparent}
     .icon-btn:hover{color:var(--txt);border-color:var(--line-h);background:rgba(255,255,255,.04)}
     a{color:inherit}
@@ -143,7 +144,7 @@
         <span class="text-[13px] text-[var(--mut)] truncate"><span class="text-[var(--txt)] font-semibold">{{ page_title }}</span> · {{ merchant.name or merchant.email }}</span>
       </div>
       <div class="flex items-center gap-2">
-        <span class="badge">USD</span>
+        <span class="badge hidden sm:inline-flex">USD</span>
         <a href="/merchant/leads" class="btn-ghost text-[12.5px] px-3 py-1.5 lg:hidden">Лиды</a>
         <a href="/merchant/settings" class="btn-ghost text-[12.5px] px-3 py-1.5 lg:hidden">Движок</a>
         <button id="pwBtnM" class="icon-btn" title="Сменить пароль">
