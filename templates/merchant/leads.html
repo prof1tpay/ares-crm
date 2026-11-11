@@ -61,16 +61,17 @@
       <tbody>
         {% for lead in leads %}
         <tr>
-          <td class="text-[var(--mut)] tabular-nums" title="{{ lead.lead_uuid }}">{{ lead.lead_uuid[:8] }}…</td>
+          <td class="mono text-[12px] text-[var(--mut)]" title="{{ lead.lead_uuid }}">{{ lead.lead_uuid[:8] }}…</td>
           <td class="text-[var(--mut)] tabular-nums">{{ lead.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
           <td class="tabular-nums">{{ lead.telegram_id if lead.telegram_id is not none else '—' }}</td>
           <td>{{ lead.first_name or '—' }}</td>
           <td>{% if lead.tags %}<span class="badge badge-acc">{{ lead.tags.split(',')[0] }}</span>{% else %}—{% endif %}</td>
           <td>
-            {% set badge = {'new':'', 'visited':'', 'registered':'badge-ok', 'deposited':'badge-acc', 'rejected':'badge-red'} %}
-            <span class="badge {{ badge.get(lead.status, '') }}">{{ lead.status }}</span>
+            {% set stmap = {'new': ['Новый',''], 'visited': ['Визит',''], 'registered': ['Регистрация','badge-ok'], 'deposited': ['Депозит','badge-acc'], 'rejected': ['Отказ','badge-red']} %}
+            {% set b = stmap.get(lead.status, [lead.status, '']) %}
+            <span class="badge {{ b[1] }}"><span class="w-1.5 h-1.5 rounded-full {% if b[1] == 'badge-acc' %}bg-[var(--acc)]{% elif b[1] == 'badge-ok' %}bg-[var(--ok)]{% elif b[1] == 'badge-red' %}bg-[#F26A5F]{% else %}bg-[var(--mut)]{% endif %}"></span>{{ b[0] }}</span>
           </td>
-          <td class="text-right tabular-nums font-medium">${{ '%.2f' % lead.revenue }}</td>
+          <td class="text-right mono text-[12.5px] font-medium">${{ '%.2f' % lead.revenue }}</td>
         </tr>
         {% else %}
         <tr>
