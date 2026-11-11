@@ -9,7 +9,7 @@
 </style>
 <div class="max-w-[880px] space-y-4">
   <div class="card p-6">
-    <div class="lbl mb-4">Ключи доступа</div>
+    <div class="flex items-center justify-between mb-4"><div class="lbl">Ключи доступа</div><span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-[var(--ok)] dot-live"></span>Активен</span></div>
     <div class="flex items-center justify-between gap-4 flex-wrap">
       <div class="min-w-0">
         <div class="text-[13px] font-medium">API-Key</div>
@@ -55,7 +55,7 @@
   </div>
 
   <div class="card p-6">
-    <div class="lbl mb-4">Вебхук в вашу CRM</div>
+    <div class="flex items-center justify-between mb-4"><div class="lbl">Вебхук в вашу CRM</div>{% if integ.webhook_url %}<span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-[var(--ok)] dot-live"></span>Готов к работе</span>{% else %}<span class="badge">Не настроен</span>{% endif %}</div>
     <div class="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3">
       <div class="field">
         <label class="field-label" for="hookUrl">URL приёмника</label>
@@ -78,7 +78,7 @@
   </div>
 
   <div class="card p-6">
-    <div class="lbl mb-4">Telegram-бот</div>
+    <div class="flex items-center justify-between mb-4"><div class="lbl">Telegram-бот</div>{% if integ.bot_username %}<span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-[var(--ok)] dot-live"></span>Готов к работе</span>{% else %}<span class="badge">Не привязан</span>{% endif %}</div>
     <div class="flex items-start gap-3.5">
       <div class="w-10 h-10 rounded-xl bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] shrink-0">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M8 4h8"/><circle cx="9" cy="12.5" r=".9" fill="currentColor"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/><path d="M9.5 16h5"/></svg>
@@ -105,7 +105,7 @@
   </div>
 
   <div class="card p-6">
-    <div class="lbl mb-4">Реальный Telegram-аккаунт</div>
+    <div class="flex items-center justify-between mb-4"><div class="lbl">Реальный Telegram-аккаунт</div>{% if integ.account_username %}<span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-[var(--ok)] dot-live"></span>Готов к работе</span>{% else %}<span class="badge">Не привязан</span>{% endif %}</div>
     <div class="flex items-start gap-3.5">
       <div class="w-10 h-10 rounded-xl bg-[var(--acc-soft)] border border-[rgba(245,66,60,.3)] grid place-items-center text-[var(--acc)] shrink-0">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 3.6-6 7-6s6 2 7 6"/></svg>
